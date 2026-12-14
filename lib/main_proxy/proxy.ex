@@ -1,6 +1,4 @@
 defmodule MainProxy.Proxy do
-  require Logger
-
   @doc """
   Specify the backends to pass requests to at startup time. (Optional)
 
