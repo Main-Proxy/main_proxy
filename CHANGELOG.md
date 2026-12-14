@@ -9,7 +9,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   `config :main_proxy, adapter: Bandit`
 - Breaking change: `plug_cowboy` is now an optional dependency. Add `{:plug_cowboy, "~> 2.6"}`
   or `{:bandit, "~> 1.0"}` to your own dependencies. Without an `:adapter` configured, MainProxy
-  uses `Plug.Cowboy` if it is installed, otherwise `Bandit`.
+  uses `Plug.Cowboy` if it is installed, otherwise `Bandit`. If you only had `plug_cowboy`
+  through MainProxy and also have `bandit` installed, MainProxy will switch to Bandit unless you
+  add `plug_cowboy` to your deps or set `adapter: Plug.Cowboy`.
 - Breaking change: Elixir 1.16 or later is now required
 
 ## 0.3.2 - 2023-04-06

@@ -25,10 +25,12 @@ end
 
 ## Usage
 
-Configure listening options for MainProxy:
+Configure the server and listening options for MainProxy. Set `:adapter` to the server you
+installed, `Bandit` or `Plug.Cowboy`:
 
 ```elixir
 config :main_proxy,
+  adapter: Bandit,
   http: [port: 4080],
   https: [port: 4443]
 ```
@@ -118,7 +120,7 @@ end
 ## Available Configuration Options
 
 - `:adapter` - `Bandit` or `Plug.Cowboy`. Defaults to `Plug.Cowboy` if it's installed, otherwise `Bandit`.
-- `:http` - options for the HTTP server, passed as-is to the adapter. See the
+- `:http` - options for the HTTP server, passed to the adapter. See the
   [Bandit options](https://hexdocs.pm/bandit/Bandit.html#t:options/0) or
   [Plug.Cowboy options](https://hexdocs.pm/plug_cowboy/Plug.Cowboy.html#module-options).
 - `:https` - options for the HTTPS server, in the same format as `:http`.

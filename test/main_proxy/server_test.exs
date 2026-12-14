@@ -33,6 +33,10 @@ defmodule MainProxy.ServerTest do
   end
 
   for adapter <- [Plug.Cowboy, Bandit] do
+    # Cowboy sends a `server: Cowboy` header and Bandit sends no server header,
+    # which shows which server answered.
+    cowboy_server? = adapter == Plug.Cowboy
+
     describe "with #{inspect(adapter)}" do
       setup do
         Application.put_env(:main_proxy, :adapter, unquote(adapter))
@@ -42,6 +46,11 @@ defmodule MainProxy.ServerTest do
 
       test "builds a child spec for the configured adapter" do
         assert [{unquote(adapter), _opts}] = MainProxy.spec([backends: []], TestProxy)
+      end
+
+      test "answers with the configured adapter" do
+        [head, _body] = String.split(raw_get("/"), "\r\n\r\n", parts: 2)
+        assert head =~ ~r/^server: Cowboy\r?$/mi == unquote(cowboy_server?)
       end
 
       test "routes requests to a phoenix endpoint" do
@@ -74,16 +83,17 @@ defmodule MainProxy.ServerTest do
   end
 
   defp http_get(path) do
-    response =
-      raw_request([
-        "GET #{path} HTTP/1.1\r\n",
-        "Host: localhost\r\n",
-        "Connection: close\r\n\r\n"
-      ])
-
-    [head, body] = String.split(response, "\r\n\r\n", parts: 2)
+    [head, body] = String.split(raw_get(path), "\r\n\r\n", parts: 2)
     ["HTTP/1.1", status | _] = String.split(head, " ", parts: 3)
     {String.to_integer(status), body}
+  end
+
+  defp raw_get(path) do
+    raw_request([
+      "GET #{path} HTTP/1.1\r\n",
+      "Host: localhost\r\n",
+      "Connection: close\r\n\r\n"
+    ])
   end
 
   defp raw_request(request) do
