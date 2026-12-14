@@ -10,12 +10,8 @@ defmodule MainProxy.PlugTest do
   end
 
   defp build_req(scheme, method, host, path, headers \\ %{}) do
-    %Plug.Conn{
-      Plug.Test.conn(method, path)
-      | scheme: scheme,
-        host: host,
-        req_headers: headers
-    }
+    %Plug.Conn{} = conn = Plug.Test.conn(method, path)
+    %{conn | scheme: scheme, host: host, req_headers: headers}
   end
 
   defp matches_domain?(backend_domain, conn_domain) do
