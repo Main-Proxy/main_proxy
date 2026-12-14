@@ -18,9 +18,13 @@ defmodule MainProxy do
       Application.get_env(:main_proxy, :server, true)
   end
 
-  # Builds the spec for each Plug.Cowboy process
+  @adapters [Plug.Cowboy, Bandit]
+
+  # Builds the child spec for each HTTP server process (one per configured scheme)
   @doc false
   def spec(handler_opts, callback_module) do
+    adapter = adapter()
+
     Enum.reduce([:http, :https], [], fn scheme, result ->
       case Application.get_env(:main_proxy, scheme) do
         nil ->
@@ -31,17 +35,52 @@ defmodule MainProxy do
           backends = Keyword.fetch!(handler_opts, :backends)
           opts = build_opts(scheme, scheme_opts, handler_opts, callback_module)
 
-          Logger.info("[main_proxy] Listening on #{scheme} with options: #{inspect(opts)}")
+          Logger.info(
+            "[main_proxy] Listening on #{scheme} via #{inspect(adapter)} with options: #{inspect(opts)}"
+          )
 
-          [
-            {
-              Plug.Cowboy,
-              scheme: scheme, plug: {MainProxy.Plug, backends: backends}, options: opts
-            }
-            | result
-          ]
+          plug = {MainProxy.Plug, backends: backends}
+          [adapter_child_spec(adapter, scheme, plug, opts) | result]
       end
     end)
+  end
+
+  defp adapter_child_spec(Plug.Cowboy, scheme, plug, opts) do
+    {Plug.Cowboy, scheme: scheme, plug: plug, options: opts}
+  end
+
+  defp adapter_child_spec(Bandit, scheme, plug, opts) do
+    {Bandit, [scheme: scheme, plug: plug] ++ opts}
+  end
+
+  # Returns the configured `:adapter`, or the first installed adapter when none
+  # is configured. Plug.Cowboy is preferred so that projects with both
+  # installed keep their existing server.
+  @doc false
+  def adapter do
+    case Application.fetch_env(:main_proxy, :adapter) do
+      {:ok, adapter} when adapter in @adapters ->
+        ensure_adapter_loaded!(adapter)
+
+      {:ok, adapter} ->
+        raise ArgumentError,
+              "unsupported :main_proxy :adapter #{inspect(adapter)}, " <>
+                "expected one of: #{inspect(@adapters)}"
+
+      :error ->
+        Enum.find(@adapters, &Code.ensure_loaded?/1) ||
+          raise "MainProxy requires an HTTP server. Add {:plug_cowboy, \"~> 2.6\"} " <>
+                  "or {:bandit, \"~> 1.0\"} to your dependencies."
+    end
+  end
+
+  defp ensure_adapter_loaded!(adapter) do
+    if Code.ensure_loaded?(adapter) do
+      adapter
+    else
+      raise "MainProxy is configured with adapter: #{inspect(adapter)}, but it is not " <>
+              "available. Add it to your dependencies."
+    end
   end
 
   defp build_opts(scheme, scheme_opts, _handler_opts, callback_module) do

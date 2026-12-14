@@ -41,7 +41,8 @@ defmodule MainProxy.MixProject do
   # Run "mix help deps" to learn about dependencies.
   defp deps do
     [
-      {:plug_cowboy, ">= 2.6.0"},
+      {:plug_cowboy, ">= 2.6.0", optional: true},
+      {:bandit, "~> 1.0", optional: true},
       {:phoenix, "~> 1.7"},
 
       # for hex.pm

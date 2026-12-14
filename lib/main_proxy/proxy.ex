@@ -25,10 +25,12 @@ defmodule MainProxy.Proxy do
 
   @type scheme :: :http | :https
   @doc """
-  Merge cowboy config
+  Merge HTTP server config
 
   Overriding this callback allows the configuration from the application
-  environment to be modified at runtime.
+  environment to be modified at runtime. `opts` holds the `:port`, and the
+  returned options are passed to the configured adapter (`Plug.Cowboy` or
+  `Bandit`), so they must be in that adapter's format.
   """
   @callback merge_config(scheme(), keyword()) :: keyword()
 

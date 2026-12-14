@@ -3,6 +3,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## Unreleased
+
+- New feature: Support [Bandit](https://hexdocs.pm/bandit/) as the HTTP server, selected with
+  `config :main_proxy, adapter: Bandit`
+- Breaking change: `plug_cowboy` is now an optional dependency. Add `{:plug_cowboy, "~> 2.6"}`
+  or `{:bandit, "~> 1.0"}` to your own dependencies. Without an `:adapter` configured, MainProxy
+  uses `Plug.Cowboy` if it is installed, otherwise `Bandit`.
+
 ## 0.3.2 - 2023-04-06
 
 - Fix Logger.warn deprecation warning

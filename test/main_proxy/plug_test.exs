@@ -1,6 +1,5 @@
 defmodule MainProxy.PlugTest do
   use ExUnit.Case
-  use Plug.Test
   use ExUnitProperties
 
   setup do
