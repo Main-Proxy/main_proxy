@@ -113,11 +113,9 @@ defmodule MainProxy.PlugTest do
 
   defp path_generator do
     string([?a..?z, ?/, ?0..?9])
-    # Plug requires that the path always start with /
-    |> map(fn
-      "/" <> _ = path -> path
-      path -> "/" <> path
-    end)
+    # Plug requires that the path start with a single / (a leading // is
+    # parsed as a URI authority, turning the first segment into the host)
+    |> map(fn path -> "/" <> String.trim_leading(path, "/") end)
   end
 
   defp verb_generator do
