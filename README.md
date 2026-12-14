@@ -8,8 +8,8 @@ Route requests to other Phoenix Endpoints or Plugs with WebSocket support.
 
 ## Installation
 
-Add MainProxy and an HTTP server, either [Bandit](https://hexdocs.pm/bandit/) or
-[Plug.Cowboy](https://hexdocs.pm/plug_cowboy/), to your list of dependencies in `mix.exs`.
+Add MainProxy and a web server to your dependencies in `mix.exs`. MainProxy works with
+[Bandit](https://hexdocs.pm/bandit/) or [Plug.Cowboy](https://hexdocs.pm/plug_cowboy/).
 
 > If you are running an umbrella project, adding MainProxy as a dependency at the root `mix.exs` won't work. Instead, either add it to one of your child apps or create a new child app solely for the proxy.
 
@@ -117,12 +117,11 @@ end
 
 ## Available Configuration Options
 
-- `:adapter` - the HTTP server to run, `Bandit` or `Plug.Cowboy`. When unset, MainProxy uses
-  `Plug.Cowboy` if it is installed, otherwise `Bandit`.
-- `:http` - the configuration for the HTTP server. It accepts the options of the configured
-  adapter: [Bandit](https://hexdocs.pm/bandit/Bandit.html#t:options/0) or
-  [Plug.Cowboy](https://hexdocs.pm/plug_cowboy/Plug.Cowboy.html#module-options).
-- `:https` - the configuration for the HTTPS server. It accepts the same options as `:http`.
+- `:adapter` - `Bandit` or `Plug.Cowboy`. Defaults to `Plug.Cowboy` if it's installed, otherwise `Bandit`.
+- `:http` - options for the HTTP server, passed as-is to the adapter. See the
+  [Bandit options](https://hexdocs.pm/bandit/Bandit.html#t:options/0) or
+  [Plug.Cowboy options](https://hexdocs.pm/plug_cowboy/Plug.Cowboy.html#module-options).
+- `:https` - options for the HTTPS server, in the same format as `:http`.
 - `:server` - `true` by default. If you are running application with `mix phx.server`, this option is ignored, and the server will always be started.
 - `:backends` - the rule for routing requests:
   - `:domain`
@@ -137,9 +136,9 @@ end
 
 ## How does MainProxy work?
 
-1. MainProxy starts a Bandit or Cowboy server for each configured scheme, serving the `MainProxy.Plug` plug.
+1. MainProxy starts a Bandit or Cowboy server that sends every request to `MainProxy.Plug`.
 2. The plug checks the verb, host and path of the request, and compares them to the supplied configuration to determine where to route the request.
-3. If the backend that matched is a `phoenix_endpoint`, MainProxy calls your app's Endpoint as a plug. WebSocket upgrades are handled by the Endpoint through [WebSockAdapter](https://hexdocs.pm/websock_adapter/), which supports both servers.
+3. If the backend that matched is a `phoenix_endpoint`, MainProxy calls your app's Endpoint. WebSockets work with both Bandit and Cowboy.
 4. If the backend that matched is a `plug`, MainProxy calls the plug as normal.
 5. If no backend is matched, a text response with a status code of 404 is returned.
 

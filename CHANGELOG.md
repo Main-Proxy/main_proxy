@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Breaking change: `plug_cowboy` is now an optional dependency. Add `{:plug_cowboy, "~> 2.6"}`
   or `{:bandit, "~> 1.0"}` to your own dependencies. Without an `:adapter` configured, MainProxy
   uses `Plug.Cowboy` if it is installed, otherwise `Bandit`.
+- Breaking change: Elixir 1.16 or later is now required
 
 ## 0.3.2 - 2023-04-06
 
