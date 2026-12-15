@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - Tests and CI now run against Phoenix 1.8. Phoenix 1.7 is still allowed by the `~> 1.7`
   requirement but is no longer tested
+- CI's oldest job is now Elixir 1.17 / OTP 27, because current cowboy and ranch require
+  OTP 27. Elixir 1.16 is still allowed by the `~> 1.16` requirement but is no longer tested
 
 ## 0.4.0 - 2026-12-15
 

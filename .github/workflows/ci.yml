@@ -19,8 +19,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - elixir: 1.16.3
-            otp: 26.2.5.9
+          # Oldest job: current cowboy (2.19+) and ranch (2.3+) need OTP 27,
+          # and Elixir 1.17 is the first release that runs on it.
+          - elixir: 1.17.3
+            otp: 27.2.4
           - elixir: 1.18.2
             otp: 27.2.4
           - elixir: 1.20.5
