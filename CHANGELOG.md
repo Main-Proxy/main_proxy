@@ -3,6 +3,11 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## Unreleased
+
+- Tests and CI now run against Phoenix 1.8. Phoenix 1.7 is still allowed by the `~> 1.7`
+  requirement but is no longer tested
+
 ## 0.4.0 - 2026-12-15
 
 - New feature: Support [Bandit](https://hexdocs.pm/bandit/) as the HTTP server, selected with

@@ -1,5 +1,5 @@
 defmodule MainProxy.Test.PageController do
-  use Phoenix.Controller, namespace: MainProxy.Test
+  use Phoenix.Controller, formats: [:json]
 
   def index(conn, _params) do
     json(conn, %{})
