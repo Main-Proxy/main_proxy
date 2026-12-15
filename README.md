@@ -16,7 +16,7 @@ Add MainProxy and a web server to your dependencies in `mix.exs`. MainProxy work
 ```elixir
 def deps do
   [
-    {:main_proxy, "~> 0.1"},
+    {:main_proxy, "~> 0.4"},
     {:bandit, "~> 1.0"}
     # or: {:plug_cowboy, "~> 2.6"}
   ]
