@@ -35,8 +35,9 @@ defmodule MainProxy do
           backends = Keyword.fetch!(handler_opts, :backends)
           opts = build_opts(scheme, scheme_opts, handler_opts, callback_module)
 
+          # Only the port: the other options can hold TLS secrets such as `password:`.
           Logger.info(
-            "[main_proxy] Listening on #{scheme} via #{inspect(adapter)} with options: #{inspect(opts)}"
+            "[main_proxy] Listening on #{scheme} port #{opts[:port]} via #{inspect(adapter)}"
           )
 
           plug = {MainProxy.Plug, backends: backends}

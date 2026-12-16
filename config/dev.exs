@@ -5,8 +5,8 @@ config :main_proxy,
   backends: [
     %{
       verb: ~r/GET/i,
-      host: ~r/foo.com.127.0.0.1.xip.io/,
+      host: ~r/^foo\.127\.0\.0\.1\.nip\.io$/,
       path: ~r/\/.*/,
-      phoenix_endpoint: MainProxy.Plug.Test
+      plug: MainProxy.Plug.Test
     }
   ]

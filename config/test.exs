@@ -1,8 +1,5 @@
 import Config
 
-config :main_proxy,
-  conn: Plug.Cowboy.Conn
-
 config :main_proxy, MainProxy.Test.Endpoint,
   http: [port: 4002],
   url: [host: "localhost"],

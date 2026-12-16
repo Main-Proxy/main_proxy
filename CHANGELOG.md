@@ -5,10 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## Unreleased
 
-- Tests and CI now run against Phoenix 1.8. Phoenix 1.7 is still allowed by the `~> 1.7`
-  requirement but is no longer tested
-- CI's oldest job is now Elixir 1.17 / OTP 27, because current cowboy and ranch require
-  OTP 27. Elixir 1.16 is still allowed by the `~> 1.16` requirement but is no longer tested
+- The startup log line shows only the scheme, port and server, not the full server options,
+  which could include TLS secrets such as an HTTPS `password:`
 
 ## 0.4.0 - 2026-12-15
 
@@ -20,6 +18,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   through MainProxy and also have `bandit` installed, MainProxy will switch to Bandit unless you
   add `plug_cowboy` to your deps or set `adapter: Plug.Cowboy`.
 - Breaking change: Elixir 1.16 or later is now required
+- Tests and CI now run against Phoenix 1.8. Phoenix 1.7 is still allowed by the `~> 1.7`
+  requirement but is no longer tested
+- CI's oldest job is now Elixir 1.17 / OTP 27, because current cowboy and ranch require
+  OTP 27. Elixir 1.16 is still allowed by the `~> 1.16` requirement but is no longer tested
 
 ## 0.3.2 - 2023-04-06
 

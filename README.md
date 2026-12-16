@@ -146,10 +146,19 @@ end
 
 ## Development
 
+`config/dev.exs` routes `foo.127.0.0.1.nip.io` to a test plug. Start a proxy that uses it:
+
 ```bash
-mix run --no-halt
-curl -i foo.com.127.0.0.1.xip.io:4080
-curl -i localhost:4080
+iex -S mix
+iex> defmodule DevProxy, do: use(MainProxy.Proxy)
+iex> DevProxy.start_link()
+```
+
+Then, from another terminal:
+
+```bash
+curl -i foo.127.0.0.1.nip.io:4000  # 200 from the test plug
+curl -i localhost:4000             # 404: no backend matches
 ```
 
 ## Thanks
