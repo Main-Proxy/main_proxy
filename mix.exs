@@ -12,6 +12,7 @@ defmodule MainProxy.MixProject do
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
       deps: deps(),
+      docs: [extras: ["CHANGELOG.md"]],
       source_url: "https://github.com/Main-Proxy/main_proxy",
       homepage_url: "https://github.com/Main-Proxy/main_proxy"
     ]
@@ -31,7 +32,7 @@ defmodule MainProxy.MixProject do
   defp package() do
     [
       name: "main_proxy",
-      files: ["lib", "mix.exs", "README.md", "LICENSE.md"],
+      files: ["lib", "mix.exs", "README.md", "LICENSE.md", "CHANGELOG.md"],
       maintainers: ["Jason Axelson", "Jesse Shieh"],
       licenses: ["MIT"],
       links: %{GitHub: "https://github.com/Main-Proxy/main_proxy"}
