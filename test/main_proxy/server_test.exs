@@ -3,6 +3,10 @@ defmodule MainProxy.ServerTest do
 
   @port 5910
 
+  # CI also runs the tests with only one of the servers installed.
+  @installed_adapters Enum.filter([Plug.Cowboy, Bandit], &Code.ensure_loaded?/1)
+  @missing_adapters [Plug.Cowboy, Bandit] -- @installed_adapters
+
   defmodule TestProxy do
     use MainProxy.Proxy
 
@@ -32,7 +36,7 @@ defmodule MainProxy.ServerTest do
     :ok
   end
 
-  for adapter <- [Plug.Cowboy, Bandit] do
+  for adapter <- @installed_adapters do
     # Cowboy sends a `server: Cowboy` header and Bandit sends no server header,
     # which shows which server answered.
     cowboy_server? = adapter == Plug.Cowboy
@@ -68,9 +72,21 @@ defmodule MainProxy.ServerTest do
   end
 
   describe "adapter/0" do
-    test "defaults to Plug.Cowboy when both adapters are available" do
+    test "defaults to Plug.Cowboy if installed, else Bandit" do
       Application.delete_env(:main_proxy, :adapter)
-      assert MainProxy.adapter() == Plug.Cowboy
+      assert MainProxy.adapter() == hd(@installed_adapters)
+    end
+
+    for adapter <- @missing_adapters do
+      test "raises when the configured #{inspect(adapter)} is not installed" do
+        Application.put_env(:main_proxy, :adapter, unquote(adapter))
+
+        assert_raise RuntimeError,
+                     ~r/adapter: #{inspect(unquote(adapter))}, but it is not available/,
+                     fn ->
+                       MainProxy.adapter()
+                     end
+      end
     end
 
     test "rejects unsupported adapters" do

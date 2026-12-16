@@ -14,6 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       MIX_ENV: test
+      MAIN_PROXY_ONLY_ADAPTER: ${{ matrix.only_adapter }}
 
     strategy:
       fail-fast: false
@@ -27,6 +28,13 @@ jobs:
             otp: 27.2.4
           - elixir: 1.20.5
             otp: 29.1.2
+          # Only one HTTP server installed
+          - elixir: 1.20.5
+            otp: 29.1.2
+            only_adapter: cowboy
+          - elixir: 1.20.5
+            otp: 29.1.2
+            only_adapter: bandit
 
     steps:
     - uses: actions/checkout@v7
@@ -42,9 +50,9 @@ jobs:
           ~/.mix
           deps
           _build
-        key: ${{ runner.os }}-elixir-${{ matrix.elixir }}-erlang-${{ matrix.otp }}-mix_lock-${{ hashFiles('**/mix.lock') }}
+        key: ${{ runner.os }}-elixir-${{ matrix.elixir }}-erlang-${{ matrix.otp }}-only-${{ matrix.only_adapter }}-mix_lock-${{ hashFiles('**/mix.lock') }}
         restore-keys: |
-          ${{ runner.os }}-elixir-${{ matrix.elixir }}-erlang-${{ matrix.otp }}-
+          ${{ runner.os }}-elixir-${{ matrix.elixir }}-erlang-${{ matrix.otp }}-only-${{ matrix.only_adapter }}-
     - name: Install Dependencies
       run: |
         mix local.rebar --force

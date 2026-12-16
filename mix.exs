@@ -41,8 +41,6 @@ defmodule MainProxy.MixProject do
   # Run "mix help deps" to learn about dependencies.
   defp deps do
     [
-      {:plug_cowboy, ">= 2.6.0", optional: true},
-      {:bandit, "~> 1.0", optional: true},
       {:phoenix, "~> 1.7"},
 
       # for hex.pm
@@ -51,6 +49,27 @@ defmodule MainProxy.MixProject do
       # test
       {:stream_data, "~> 1.1", only: [:dev, :test]},
       {:jason, "~> 1.0", only: :test}
-    ]
+    ] ++ server_deps()
+  end
+
+  # Both HTTP servers are optional. MAIN_PROXY_ONLY_ADAPTER=cowboy or =bandit
+  # leaves the other one out, so the tests can run with a single server installed.
+  defp server_deps do
+    cowboy = {:plug_cowboy, ">= 2.6.0", optional: true}
+    bandit = {:bandit, "~> 1.0", optional: true}
+
+    case System.get_env("MAIN_PROXY_ONLY_ADAPTER") do
+      unset when unset in [nil, ""] ->
+        [cowboy, bandit]
+
+      "cowboy" ->
+        [cowboy]
+
+      "bandit" ->
+        [bandit]
+
+      other ->
+        Mix.raise("MAIN_PROXY_ONLY_ADAPTER must be cowboy or bandit, got: #{inspect(other)}")
+    end
   end
 end
